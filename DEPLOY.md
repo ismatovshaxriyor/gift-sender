@@ -72,18 +72,26 @@ chmod +x ~/.docker/cli-plugins/docker-compose
 
 ---
 
-## 3. Loyihani serverga yuborish
+## 3. Loyihani serverga olish (GitHub orqali)
 
-Lokal kompyuteringizdan (loyiha papkasida):
+Serverda (EC2 ichida) reponi clone qiling — `.env` repoda yo'q, shuning uchun
+sirlar yuklanmaydi:
 
 ```bash
-# .venv, .session, .env YUBORILMAYDI (xavfsizlik) — faqat kerakli fayllar
-rsync -av --exclude='.venv' --exclude='*.session*' --exclude='.env' \
-  -e "ssh -i sizning-key.pem" \
-  ./ ec2-user@<EC2_PUBLIC_IP>:~/gift_sender/
+sudo dnf install -y git
+git clone https://github.com/ismatovshaxriyor/gift-sender.git
+cd gift-sender
 ```
 
-Yoki GitHub orqali: `git clone <repo>` (lekin `.env` ni hech qachon commit qilmang).
+> Keyinchalik kodni yangilash uchun: server ichida `git pull` qiling, so'ng
+> `docker compose up -d --build`.
+
+**Muqobil (GitHub'siz):** lokal kompyuteringizdan to'g'ridan-to'g'ri yuborish —
+```bash
+rsync -av --exclude='.venv' --exclude='*.session*' --exclude='.env' \
+  -e "ssh -i sizning-key.pem" \
+  ./ ec2-user@<EC2_PUBLIC_IP>:~/gift-sender/
+```
 
 ---
 
