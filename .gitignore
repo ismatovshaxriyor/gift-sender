@@ -1,0 +1,15 @@
+# Maxfiy sozlamalar
+.env
+
+# Telethon sessiya fayllari (akkauntga kirish kalitlari!)
+*.session
+*.session-journal
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/

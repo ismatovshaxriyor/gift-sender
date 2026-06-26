@@ -1,0 +1,13 @@
+services:
+  userbot:
+    build: .
+    image: gift-userbot
+    container_name: gift-userbot
+    restart: unless-stopped
+    env_file: .env
+    # Loglarni cheklash (diskni to'ldirmaslik uchun)
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
