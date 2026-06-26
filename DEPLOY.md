@@ -51,23 +51,30 @@ aws ec2 run-instances \
 
 ## 2. Serverga ulanish va Docker o'rnatish
 
+**Ubuntu** (foydalanuvchi `ubuntu`):
+
+```bash
+ssh -i sizning-key.pem ubuntu@<EC2_PUBLIC_IP>
+
+# Docker'ni rasmiy skript bilan (docker-ce + compose plugin)
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker $USER && newgrp docker
+
+# Tekshirish
+docker --version && docker compose version
+```
+
+**Amazon Linux 2023** (foydalanuvchi `ec2-user`):
+
 ```bash
 ssh -i sizning-key.pem ec2-user@<EC2_PUBLIC_IP>
-
-# Docker o'rnatish (Amazon Linux 2023)
-sudo dnf update -y
 sudo dnf install -y docker
 sudo systemctl enable --now docker
-sudo usermod -aG docker ec2-user
-# Guruh o'zgarishi kuchga kirishi uchun qayta ulaning:
-exit
-ssh -i sizning-key.pem ec2-user@<EC2_PUBLIC_IP>
-
-# docker compose plugin
-mkdir -p ~/.docker/cli-plugins
-curl -SL https://github.com/docker/compose/releases/latest/download/docker-compose-linux-aarch64 \
-  -o ~/.docker/cli-plugins/docker-compose
-chmod +x ~/.docker/cli-plugins/docker-compose
+sudo usermod -aG docker ec2-user && newgrp docker
+# compose plugin
+sudo dnf install -y docker-compose-plugin || (mkdir -p ~/.docker/cli-plugins && \
+  curl -SL "https://github.com/docker/compose/releases/latest/download/docker-compose-linux-$(uname -m)" \
+  -o ~/.docker/cli-plugins/docker-compose && chmod +x ~/.docker/cli-plugins/docker-compose)
 ```
 
 ---
@@ -78,7 +85,9 @@ Serverda (EC2 ichida) reponi clone qiling — `.env` repoda yo'q, shuning uchun
 sirlar yuklanmaydi:
 
 ```bash
-sudo dnf install -y git
+# git odatda oldindan o'rnatilgan; bo'lmasa:
+#   Ubuntu:        sudo apt install -y git
+#   Amazon Linux:  sudo dnf install -y git
 git clone https://github.com/ismatovshaxriyor/gift-sender.git
 cd gift-sender
 ```
