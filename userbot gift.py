@@ -47,6 +47,7 @@ ALLOWED_GIFT_IDS = [
     5801108895304779062,
     5956217000635139069,
     5922558454332916696,
+    5974210632977745012,
 ]
 ALLOWED_GIFT_SET = set(ALLOWED_GIFT_IDS)
 
@@ -186,12 +187,49 @@ async def help_command(event):
         "🤖 **Userbot buyruqlari:**\n\n"
         "🎁 `.send` — Gift yuborish\n"
         "📜 `.gifts` — Giftlar ro'yxati (ID lar)\n"
+        "➕ `.addgift <ID>` — Yangi gift qo'shish\n"
+        "➖ `.delgift <ID>` — Giftni olib tashlash\n"
         "👁 `.preview <ID>` — Gift stikerini ko'rish\n"
         "💰 `.balance` — Stars balansi\n"
         "❌ `.cancel` — Joriy jarayonni bekor qilish\n"
         "ℹ️ `.me` — Profil ma'lumotlari\n"
         "📋 `.state` — Joriy holat"
     )
+
+
+@client.on(events.NewMessage(pattern=r"^\.addgift(?:\s+(\d+))?$", outgoing=True))
+async def addgift_command(event):
+    arg = event.pattern_match.group(1)
+    if not arg:
+        await event.edit("ℹ️ Foydalanish: `.addgift <gift_id>`")
+        return
+
+    gift_id = int(arg)
+    if gift_id in ALLOWED_GIFT_SET:
+        await event.edit(f"⚠️ Gift ID `{gift_id}` allaqachon ro'yxatda bor.")
+        return
+
+    ALLOWED_GIFT_IDS.append(gift_id)
+    ALLOWED_GIFT_SET.add(gift_id)
+    await event.edit(f"✅ Gift ID `{gift_id}` ruxsat etilganlar ro'yxatiga qo'shildi!")
+
+
+@client.on(events.NewMessage(pattern=r"^\.delgift(?:\s+(\d+))?$", outgoing=True))
+async def delgift_command(event):
+    arg = event.pattern_match.group(1)
+    if not arg:
+        await event.edit("ℹ️ Foydalanish: `.delgift <gift_id>`")
+        return
+
+    gift_id = int(arg)
+    if gift_id not in ALLOWED_GIFT_SET:
+        await event.edit(f"⚠️ Gift ID `{gift_id}` ro'yxatda topilmadi.")
+        return
+
+    ALLOWED_GIFT_IDS.remove(gift_id)
+    ALLOWED_GIFT_SET.discard(gift_id)
+    await event.edit(f"🗑 Gift ID `{gift_id}` ro'yxatdan olib tashlandi.")
+
 
 
 @client.on(events.NewMessage(pattern=r"^\.preview(?:\s+(\d+))?$", outgoing=True))
@@ -301,17 +339,27 @@ async def state_command(event):
         await event.edit("⚠️ Faol jarayon yo'q!")
 
 
-# Ro'yxatdagi buyruqlar bu handlerda e'tiborsiz qoldiriladi (ular yuqorida ishlanadi).
-# MUHIM: `.skip`, `.anon`, `.public` kabi jarayon javoblari bu yerda QOLADI.
-COMMANDS = {".help", ".send", ".gifts", ".balance", ".cancel", ".me", ".state"}
+COMMANDS = {
+    ".help",
+    ".send",
+    ".gifts",
+    ".addgift",
+    ".delgift",
+    ".preview",
+    ".balance",
+    ".cancel",
+    ".me",
+    ".state",
+}
 
 
 # Umumiy handler — jarayon (state) ichidagi javoblarni qabul qiladi.
 @client.on(events.NewMessage(outgoing=True))
 async def handle_message(event):
     text = event.raw_text.strip()
+    cmd_name = text.split()[0] if text else ""
     # Faqat haqiqiy buyruqlarni o'tkazib yuboramiz; `.skip`/`.anon`/`.public` emas.
-    if text in COMMANDS:
+    if cmd_name in COMMANDS:
         return
 
     uid = event.sender_id

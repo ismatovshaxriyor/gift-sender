@@ -54,6 +54,10 @@ sizning xabarlaringizga javob beradi):
 |--------|----------|
 | `.help` | Buyruqlar ro'yxati |
 | `.gifts` | Mavjud giftlar va ularning ID lari |
+| `.addgift <ID>` | Ro'yxatga yangi gift ID qo'shish |
+| `.delgift <ID>` | Ro'yxatdan gift ID ni olib tashlash |
+| `.preview <ID>` | Gift stikerini ko'rish |
+| `.balance` | Stars balansi |
 | `.send` | Gift yuborish jarayonini boshlaydi |
 | `.cancel` | Joriy jarayonni bekor qiladi |
 | `.me` | Profil ma'lumotlari |
